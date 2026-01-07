@@ -1,0 +1,8 @@
+{
+  "/ClienteService.svc": {
+    "target": "http://localhost:5162",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  }
+}
