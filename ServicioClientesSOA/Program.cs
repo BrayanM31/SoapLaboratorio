@@ -1,50 +1,74 @@
 using CoreWCF;
 using CoreWCF.Configuration;
-using CoreWCF.Description;
 using Microsoft.EntityFrameworkCore;
+using ServicioClientesSOA.Data;
 using ServicioClientesSOA.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add CORS
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowAngular", policy =>
-    {
-        policy.AllowAnyOrigin()
-              .AllowAnyMethod()
-              .AllowAnyHeader();
-    });
-});
-
-// Add DbContext
+// =====================================
+// Entity Framework + PostgreSQL
+// =====================================
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection")
+    )
+);
 
-// Add WCF services
+// =====================================
+// Registrar Servicios (IMPORTANTE!)
+// =====================================
+builder.Services.AddScoped<ClienteService>();
+builder.Services.AddScoped<TipoProductoService>();
+builder.Services.AddScoped<ProductoService>();
+
+// =====================================
+// CoreWCF (SOAP)
+// =====================================
 builder.Services.AddServiceModelServices();
 builder.Services.AddServiceModelMetadata();
-builder.Services.AddScoped<IClienteService, ClienteService>();
-builder.Services.AddScoped<ClienteService>();
+
+// =====================================
+// CORS (Angular)
+// =====================================
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngular",
+        policy => policy
+            .AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
 
 var app = builder.Build();
 
-// Use CORS
 app.UseCors("AllowAngular");
 
-// Configure WCF
+// =====================================
+// SOAP Endpoints
+// =====================================
 app.UseServiceModel(serviceBuilder =>
 {
-    serviceBuilder.AddService<ClienteService>(serviceOptions =>
-    {
-        serviceOptions.DebugBehavior.IncludeExceptionDetailInFaults = true;
-    });
-    serviceBuilder.AddServiceEndpoint<ClienteService, IClienteService>(new BasicHttpBinding(), "/ClienteService.svc");
-    
-    var serviceMetadataBehavior = app.Services.GetRequiredService<ServiceMetadataBehavior>();
-    serviceMetadataBehavior.HttpGetEnabled = true;
-});
+    // -------- CLIENTES --------
+    serviceBuilder.AddService<ClienteService>();
+    serviceBuilder.AddServiceEndpoint<ClienteService, IClienteService>(
+        new BasicHttpBinding(),
+        "/ClienteService.svc"
+    );
 
-app.MapGet("/", () => "Hello World!");
+    // -------- TIPO PRODUCTO --------
+    serviceBuilder.AddService<TipoProductoService>();
+    serviceBuilder.AddServiceEndpoint<TipoProductoService, ITipoProductoService>(
+        new BasicHttpBinding(),
+        "/TipoProductoService.svc"
+    );
+
+    // -------- PRODUCTO --------
+    serviceBuilder.AddService<ProductoService>();
+    serviceBuilder.AddServiceEndpoint<ProductoService, IProductoService>(
+        new BasicHttpBinding(),
+        "/ProductoService.svc"
+    );
+});
 
 app.Run();

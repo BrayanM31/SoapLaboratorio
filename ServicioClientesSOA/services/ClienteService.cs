@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using ServicioClientesSOA.Models;
+using ServicioClientesSOA.Data;
 
 namespace ServicioClientesSOA.Services
 {
     public class ClienteService : IClienteService
+
     {
         private readonly AppDbContext _context;
 

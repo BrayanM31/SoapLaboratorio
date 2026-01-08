@@ -1,18 +1,42 @@
 using Microsoft.EntityFrameworkCore;
 using ServicioClientesSOA.Models;
 
-public class AppDbContext : DbContext
+namespace ServicioClientesSOA.Data
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options)
-        : base(options) { }
-    public DbSet<Cliente> Clientes { get; set; }
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    public class AppDbContext : DbContext
     {
-        modelBuilder.Entity<Cliente>().ToTable("clientes");
-        modelBuilder.Entity<Cliente>().Property(c => c.Id).HasColumnName("id");
-        modelBuilder.Entity<Cliente>().Property(c => c.Cedula).HasColumnName("cedula");
-        modelBuilder.Entity<Cliente>().Property(c => c.Nombres).HasColumnName("nombres");
-        modelBuilder.Entity<Cliente>().Property(c => c.Apellidos).HasColumnName("apellidos");
-        modelBuilder.Entity<Cliente>().Property(c => c.Email).HasColumnName("email");
+        public AppDbContext(DbContextOptions<AppDbContext> options)
+            : base(options) { }
+
+        // EXISTENTE
+        public DbSet<Cliente> Clientes { get; set; }
+
+        // NUEVOS
+        public DbSet<TipoProducto> TipoProductos { get; set; }
+        public DbSet<Producto> Productos { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // ===== CLIENTE =====
+            modelBuilder.Entity<Cliente>().ToTable("clientes");
+            modelBuilder.Entity<Cliente>().Property(c => c.Id).HasColumnName("id");
+            modelBuilder.Entity<Cliente>().Property(c => c.Cedula).HasColumnName("cedula");
+            modelBuilder.Entity<Cliente>().Property(c => c.Nombres).HasColumnName("nombres");
+            modelBuilder.Entity<Cliente>().Property(c => c.Apellidos).HasColumnName("apellidos");
+            modelBuilder.Entity<Cliente>().Property(c => c.Email).HasColumnName("email");
+
+            // ===== TIPO PRODUCTO =====
+            modelBuilder.Entity<TipoProducto>().ToTable("tipo_producto");
+            modelBuilder.Entity<TipoProducto>().Property(t => t.Id).HasColumnName("id");
+            modelBuilder.Entity<TipoProducto>().Property(t => t.Tipo).HasColumnName("tipo");
+
+            // ===== PRODUCTO =====
+            modelBuilder.Entity<Producto>().ToTable("producto");
+            modelBuilder.Entity<Producto>().Property(p => p.Id).HasColumnName("id");
+            modelBuilder.Entity<Producto>().Property(p => p.IdTipo).HasColumnName("id_tipo");
+            modelBuilder.Entity<Producto>().Property(p => p.Descripcion).HasColumnName("descripcion");
+            modelBuilder.Entity<Producto>().Property(p => p.Valor).HasColumnName("valor");
+            modelBuilder.Entity<Producto>().Property(p => p.Costo).HasColumnName("costo");
+        }
     }
 }

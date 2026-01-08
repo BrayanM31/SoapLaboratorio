@@ -11,6 +11,7 @@
           "CoreWCF.Http": "1.8.0",
           "CoreWCF.Primitives": "1.8.0",
           "Microsoft.EntityFrameworkCore": "10.0.1",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.1",
           "Microsoft.EntityFrameworkCore.Tools": "10.0.1",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "10.0.0"
         },
